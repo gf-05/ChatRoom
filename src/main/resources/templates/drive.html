@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>我的云盘 · 轻聊聊天室</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<div class="page">
+    <nav class="page-nav">
+        <div class="nav-brand">
+            <span class="brand-mark">轻</span>
+            <span>轻聊聊天室 · 我的云盘</span>
+        </div>
+        <div class="nav-actions">
+            <a class="btn btn-ghost btn-sm" th:href="@{/}">返回聊天</a>
+            <a class="btn btn-ghost btn-sm" th:href="@{/logout}">退出登录</a>
+        </div>
+    </nav>
+
+    <div class="page-header">
+        <div>
+            <h1>我的云盘</h1>
+            <div class="sub" th:text="@{'@' + ${currentUser.username} + ' · 每人 1GB 空间，文件存于 MongoDB GridFS'}">每人 1GB 空间</div>
+        </div>
+    </div>
+
+    <div class="alert alert-error hidden" id="driveAlert"></div>
+
+    <div class="card drive-quota-card">
+        <div class="card-head">
+            <h2>空间用量</h2>
+            <span class="quota-percent" id="quotaPercent">0%</span>
+        </div>
+        <div class="quota-bar"><div class="quota-fill" id="quotaFill"></div></div>
+        <div class="quota-meta">
+            <span id="quotaUsed">已用 0 B</span>
+            <span id="quotaTotal">共 1 GB</span>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-head">
+            <h2>上传文件</h2>
+            <span class="hint-text" id="pendingHint">同一用户的多个文件由服务端队列串行处理</span>
+        </div>
+        <div class="drive-dropzone" id="dropzone">
+            <svg class="dz-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/>
+            </svg>
+            <div class="dz-title">拖拽文件到这里，或点击选择文件</div>
+            <div class="dz-sub">单文件最大 100MB · 可一次选择多个文件</div>
+            <input type="file" id="fileInput" multiple hidden>
+        </div>
+        <div class="upload-list" id="uploadList"></div>
+    </div>
+
+    <div class="card">
+        <div class="card-head">
+            <h2>我的文件</h2>
+            <div class="search-inline">
+                <input type="search" id="fileSearch" placeholder="搜索文件名">
+                <button class="btn btn-sm btn-ghost" id="refreshBtn">刷新</button>
+            </div>
+        </div>
+        <table class="table">
+            <thead>
+            <tr>
+                <th>文件名</th>
+                <th>大小</th>
+                <th>类型</th>
+                <th>上传时间</th>
+                <th style="text-align:right">操作</th>
+            </tr>
+            </thead>
+            <tbody id="fileTableBody">
+            <tr><td colspan="5" style="color:#96a1b6">加载中…</td></tr>
+            </tbody>
+        </table>
+        <div class="pager">
+            <span id="pageInfo">第 1 页</span>
+            <button class="btn btn-sm btn-ghost" id="prevPage">上一页</button>
+            <button class="btn btn-sm btn-ghost" id="nextPage">下一页</button>
+        </div>
+    </div>
+</div>
+<script th:src="@{/js/drive.js}" defer></script>
+</body>
+</html>
