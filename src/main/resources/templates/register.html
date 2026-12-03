@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>注册 · 轻聊聊天室</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body class="auth-body">
+<div class="auth-card">
+    <div class="auth-brand">
+        <div class="logo">轻</div>
+        <h1>创建账号</h1>
+    </div>
+    <p class="auth-sub">用户名唯一，密码仅以 BCrypt 哈希保存</p>
+
+    <div class="alert alert-error" th:if="${error}" th:text="${error}"></div>
+
+    <form th:action="@{/register}" th:object="${registerForm}" method="post">
+        <div class="field">
+            <label for="username">用户名</label>
+            <input type="text" id="username" th:field="*{username}"
+                   placeholder="3-20 位字母、数字或下划线" required autofocus>
+        </div>
+        <div class="field">
+            <label for="nickname">昵称</label>
+            <input type="text" id="nickname" th:field="*{nickname}" placeholder="聊天中展示的名字" required>
+        </div>
+        <div class="field">
+            <label for="password">密码</label>
+            <input type="password" id="password" th:field="*{password}" autocomplete="new-password"
+                   placeholder="6-32 位" required>
+        </div>
+        <div class="field">
+            <label for="confirmPassword">确认密码</label>
+            <input type="password" id="confirmPassword" th:field="*{confirmPassword}"
+                   autocomplete="new-password" placeholder="再次输入密码" required>
+        </div>
+        <button type="submit" class="btn btn-block">注册</button>
+    </form>
+
+    <div class="auth-footer">
+        已有账号？<a th:href="@{/login}">返回登录</a>
+    </div>
+</div>
+</body>
+</html>

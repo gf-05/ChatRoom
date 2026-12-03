@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>个人资料 · 轻聊聊天室</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<div class="page">
+    <div class="page-header">
+        <h1>个人资料</h1>
+        <div style="display:flex;gap:8px">
+            <a class="btn btn-ghost btn-sm" th:href="@{/}">返回聊天</a>
+            <a class="btn btn-ghost btn-sm" th:href="@{/admin}" th:if="${isAdmin}">管理后台</a>
+            <a class="btn btn-ghost btn-sm" th:href="@{/logout}">退出登录</a>
+        </div>
+    </div>
+
+    <div class="alert alert-success" th:if="${message}" th:text="${message}"></div>
+    <div class="alert alert-error" th:if="${error}" th:text="${error}"></div>
+
+    <div class="profile-grid">
+        <div class="card">
+            <div style="display:flex;align-items:center;gap:14px;margin-bottom:18px">
+                <div class="avatar lg"
+                     th:with="initial=${#strings.isEmpty(currentUser.nickname) ? '?' : #strings.substring(currentUser.nickname,0,1)}"
+                     th:text="${initial}">轻</div>
+                <div>
+                    <div style="font-size:16px;font-weight:600" th:text="${currentUser.nickname}">昵称</div>
+                    <div style="color:#98a1ad;font-size:12px">
+                        <span th:text="@{'@' + ${currentUser.username}}">@username</span>
+                        · 好友 <span th:text="${friendCount}">0</span> 人
+                        · 注册于 <span th:text="${registeredAt}">2026-01-01</span>
+                    </div>
+                </div>
+            </div>
+
+            <form th:action="@{/profile}" th:object="${profileForm}" method="post">
+                <div class="field">
+                    <label for="nickname">昵称</label>
+                    <input type="text" id="nickname" th:field="*{nickname}" required maxlength="20">
+                </div>
+                <div class="field">
+                    <label for="signature">个性签名</label>
+                    <textarea id="signature" th:field="*{signature}" rows="3" maxlength="100"></textarea>
+                </div>
+                <div class="field">
+                    <label for="avatar">头像地址（演示项目使用文字头像，可留空）</label>
+                    <input type="text" id="avatar" th:field="*{avatar}" maxlength="200">
+                </div>
+                <button class="btn" type="submit">保存修改</button>
+            </form>
+        </div>
+
+        <div class="card">
+            <h2>说明</h2>
+            <ul style="margin:0;padding-left:18px;color:#5c6470;font-size:13px;line-height:1.9">
+                <li>密码使用 BCrypt 哈希保存，任何页面都不会回显原始密码。</li>
+                <li>修改昵称或头像后，Redis 中的用户资料缓存会被清除并回源 MongoDB。</li>
+                <li>如需修改密码，请让管理员在数据库中重置，或在后续版本补充修改密码入口。</li>
+            </ul>
+        </div>
+    </div>
+</div>
+</body>
+</html>

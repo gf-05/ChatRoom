@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>轻聊聊天室 · 公共大厅</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body class="chat-body"
+      th:attr="data-user-id=${currentUser.id},
+               data-user-nickname=${currentUser.nickname},
+               data-page-size=${pageSize},
+               data-max-length=${maxMessageLength},
+               data-heartbeat=${heartbeatSeconds}">
+<div class="app app-with-room">
+    <!-- 左侧：当前用户、按 ID 加好友、搜索、好友申请、私聊列表 -->
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <div class="me-row">
+                <div class="avatar"
+                     th:with="initial=${#strings.isEmpty(currentUser.nickname) ? '?' : #strings.substring(currentUser.nickname,0,1)}"
+                     th:text="${initial}">轻</div>
+                <div class="me-meta">
+                    <div class="name" th:text="${currentUser.nickname}">昵称</div>
+                    <div class="handle" th:text="@{'@' + ${currentUser.username}}">@username</div>
+                </div>
+            </div>
+            <div class="my-id" title="其他用户可以通过这个唯一 ID 添加你为好友">
+                我的 ID：<code id="myUserId" th:text="${currentUser.id}">U10001</code>
+                <button type="button" class="btn btn-sm btn-ghost" id="copyIdBtn">复制</button>
+            </div>
+            <div class="me-actions">
+                <a th:href="@{/profile}">个人资料</a>
+                <a th:href="@{/admin}" th:if="${isAdmin}">管理后台</a>
+                <a th:href="@{/logout}">退出登录</a>
+            </div>
+        </div>
+
+        <form class="add-by-id" id="addByIdForm" autocomplete="off">
+            <input type="text" id="friendIdInput" placeholder="输入对方唯一 ID，如 U10001">
+            <button class="btn btn-sm" type="submit">查找</button>
+            <div class="id-result hidden" id="idSearchResult"></div>
+        </form>
+
+        <div class="search-box">
+            <input type="search" id="userSearch" placeholder="搜索用户名或昵称" autocomplete="off">
+            <div class="search-results hidden" id="searchResults"></div>
+        </div>
+
+        <div class="requests" th:if="${requestCount > 0}">
+            <div class="list-title">
+                <span>好友申请</span>
+                <span th:text="${requestCount}">0</span>
+            </div>
+            <div class="request-item" th:each="r : ${requests}" th:attr="data-request-id=${r.id}">
+                <div class="top">
+                    <div class="avatar sm"
+                         th:with="initial=${#strings.isEmpty(r.fromNickname) ? '?' : #strings.substring(r.fromNickname,0,1)}"
+                         th:text="${initial}">友</div>
+                    <div style="flex:1;min-width:0">
+                        <div style="font-size:13px;font-weight:600"
+                             th:text="${#strings.isEmpty(r.fromNickname) ? r.fromUsername : r.fromNickname}">申请人</div>
+                        <div style="font-size:11px;color:#98a1ad" th:text="${r.createTimeText}">时间</div>
+                    </div>
+                </div>
+                <div class="actions">
+                    <button class="btn btn-sm js-accept">接受</button>
+                    <button class="btn btn-sm btn-ghost js-reject">拒绝</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="list-title">
+            <span>好友 · 点击开始私聊</span>
+            <span th:text="${friendCount}">0</span>
+        </div>
+
+        <ul class="friend-list" id="friendList">
+            <li class="friend-item"
+                th:each="f : ${friends}"
+                th:attr="data-friend-id=${f.userId},
+                         data-conversation-id=${f.conversationId},
+                         data-nickname=${f.nickname}">
+                <div class="avatar">
+                    <span th:text="${#strings.isEmpty(f.nickname) ? '?' : #strings.substring(f.nickname,0,1)}">友</span>
+                    <span class="dot" th:classappend="${f.online} ? 'online' : ''"></span>
+                </div>
+                <div class="body">
+                    <div class="line1">
+                        <span class="nickname" th:text="${f.nickname}">好友</span>
+                        <span class="time" th:text="${f.lastMessageTimeText}"></span>
+                    </div>
+                    <div class="line1">
+                        <span class="preview" th:text="${#strings.isEmpty(f.lastMessageContent) ? '还没有聊天记录' : f.lastMessageContent}">摘要</span>
+                        <span class="badge" th:classappend="${f.unreadCount > 0} ? '' : ' hidden'"
+                              th:text="${f.unreadCount}">0</span>
+                    </div>
+                </div>
+            </li>
+        </ul>
+        <div class="empty-tip" th:if="${#lists.isEmpty(friends)}">
+            还没有好友，可复制大厅成员的 ID 添加。
+        </div>
+        <div class="multi-tip">支持同一账号多窗口同时在线</div>
+    </aside>
+
+    <!-- 中间：默认公共大厅，点击好友后切换为私聊 -->
+    <main class="chat-main">
+        <header class="chat-header">
+            <div class="peer">
+                <div class="avatar" id="peerAvatar">大厅</div>
+                <div>
+                    <h2 id="chatTitle">公共大厅</h2>
+                    <div class="status" id="peerStatus">所有在线用户都在这里</div>
+                </div>
+            </div>
+            <div class="tools">
+                <button type="button" class="btn btn-sm btn-ghost hidden" id="lobbyBtn">
+                    返回公共大厅 <span class="badge hidden" id="lobbyUnread">0</span>
+                </button>
+                <div class="msg-search hidden" id="msgSearchBox">
+                    <input type="search" id="msgSearchInput" placeholder="搜索聊天记录">
+                    <button class="btn btn-sm btn-ghost" id="msgSearchBtn">搜索</button>
+                    <button class="btn btn-sm btn-ghost hidden" id="msgSearchClear">返回</button>
+                </div>
+            </div>
+        </header>
+
+        <div class="load-more hidden" id="loadMoreBar">
+            <button class="btn btn-sm btn-ghost" id="loadMoreBtn">加载更早的消息</button>
+        </div>
+
+        <div class="messages empty lobby" id="messageList"></div>
+
+        <form class="composer" id="sendForm" autocomplete="off">
+            <textarea id="messageInput" rows="1"
+                      th:attr="maxlength=${maxMessageLength}"
+                      placeholder="向公共大厅发言，Enter 发送，Shift + Enter 换行"></textarea>
+            <span class="counter" id="counter">0/0</span>
+            <button class="btn" type="submit" id="sendBtn">发送</button>
+        </form>
+
+        <div class="ws-state" id="wsState">连接中…</div>
+    </main>
+
+    <!-- 右侧：公共大厅在线成员，点击成员可快速按 ID 添加好友 -->
+    <aside class="room-panel" id="roomPanel">
+        <div class="list-title room-title">
+            <span>在线成员</span>
+            <span id="memberCount">0</span>
+        </div>
+        <ul class="member-list" id="memberList"></ul>
+        <div class="empty-tip">点击成员可将对方 ID 填入左侧加好友框</div>
+    </aside>
+</div>
+
+<script th:src="@{/js/chat.js}" defer></script>
+</body>
+</html>

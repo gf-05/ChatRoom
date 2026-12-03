@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>管理后台 · 轻聊聊天室</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<div class="page">
+    <div class="page-header">
+        <h1>系统管理</h1>
+        <div style="display:flex;gap:8px">
+            <a class="btn btn-ghost btn-sm" th:href="@{/}">返回聊天</a>
+            <a class="btn btn-ghost btn-sm" th:href="@{/logout}">退出登录</a>
+        </div>
+    </div>
+
+    <div class="stat-grid" id="statGrid">
+        <div class="stat">
+            <div class="label">用户总数</div>
+            <div class="value" th:text="${stats.totalUsers}">0</div>
+        </div>
+        <div class="stat">
+            <div class="label">当前在线</div>
+            <div class="value" id="onlineUsers" th:text="${stats.onlineUsers}">0</div>
+        </div>
+        <div class="stat">
+            <div class="label">已封禁</div>
+            <div class="value" th:text="${stats.bannedUsers}">0</div>
+        </div>
+        <div class="stat">
+            <div class="label">消息总数</div>
+            <div class="value" th:text="${stats.totalMessages}">0</div>
+        </div>
+        <div class="stat">
+            <div class="label">会话总数</div>
+            <div class="value" th:text="${stats.totalConversations}">0</div>
+        </div>
+        <div class="stat">
+            <div class="label">MongoDB</div>
+            <div class="value" id="mongoStatus"
+                 th:classappend="${stats.mongoStatus == 'UP'} ? 'up' : 'down'"
+                 th:text="${stats.mongoStatus}">UP</div>
+        </div>
+        <div class="stat">
+            <div class="label">Redis</div>
+            <div class="value" id="redisStatus"
+                 th:classappend="${stats.redisStatus == 'UP'} ? 'up' : 'down'"
+                 th:text="${stats.redisStatus}">UP</div>
+        </div>
+    </div>
+
+    <div class="card" style="margin-top:18px">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:12px">
+            <h2 style="margin:0">用户管理</h2>
+            <div style="display:flex;gap:8px">
+                <input type="search" id="keyword" placeholder="按用户名或昵称搜索"
+                       style="padding:7px 10px;border:1px solid #e4e7ec;border-radius:8px;font-size:13px;outline:none">
+                <button class="btn btn-sm btn-ghost" id="refreshBtn">刷新</button>
+            </div>
+        </div>
+
+        <table class="table">
+            <thead>
+            <tr>
+                <th>用户编号</th>
+                <th>用户名</th>
+                <th>昵称</th>
+                <th>角色</th>
+                <th>状态</th>
+                <th>注册时间</th>
+                <th style="text-align:right">操作</th>
+            </tr>
+            </thead>
+            <tbody id="userTableBody">
+            <tr>
+                <td colspan="7" style="color:#98a1ad">加载中…</td>
+            </tr>
+            </tbody>
+        </table>
+
+        <div class="pager">
+            <span id="pageInfo">第 1 页</span>
+            <button class="btn btn-sm btn-ghost" id="prevPage">上一页</button>
+            <button class="btn btn-sm btn-ghost" id="nextPage">下一页</button>
+        </div>
+    </div>
+</div>
+
+<script th:src="@{/js/admin.js}" defer></script>
+</body>
+</html>

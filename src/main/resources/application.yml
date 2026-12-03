@@ -1,0 +1,59 @@
+spring:
+  application:
+    name: chat-room
+
+  # 设计文档 附录 B.2 application.yml 配置
+  data:
+    mongodb:
+      uri: mongodb://localhost:27017/chat_system
+      # 索引由 MongoIndexInitializer 按附录 A 的命名规则显式创建，避免重复/匿名索引
+      auto-index-creation: false
+    redis:
+      host: localhost
+      port: 6379
+      database: 0
+      timeout: 3s
+      # 如 Redis 设置了密码，在此处补充 password，并建议通过环境变量注入
+      # password: ${REDIS_PASSWORD:}
+
+  thymeleaf:
+    cache: false
+    encoding: UTF-8
+
+  web:
+    resources:
+      cache:
+        period: 0
+
+server:
+  port: 8080
+  servlet:
+    session:
+      timeout: 30m
+  error:
+    whitelabel:
+      enabled: false
+
+# 业务参数（设计文档 2.3 非功能需求 / 5.2 高并发设计 / 6 系统安全设计）
+chat:
+  message:
+    # 聊天文本长度上限（设计文档 6：限制聊天文本长度）
+    max-length: 500
+    # 历史消息分页大小（设计文档 5.2：建议每页 20 条）
+    page-size: 20
+    max-page-size: 50
+  presence:
+    # 在线状态 TTL 与 WebSocket 心跳间隔（设计文档 4.2 在线状态键）
+    ttl-seconds: 60
+    heartbeat-seconds: 25
+    # 空闲连接超时清理（设计文档 2.2：异常断线超时清理）
+    idle-timeout-seconds: 90
+  security:
+    # 登录频率限制（设计文档 6：对登录接口进行频率限制）
+    login-max-attempts: 5
+    login-window-seconds: 60
+
+logging:
+  level:
+    com.example.chat: INFO
+    org.springframework.data.mongodb.core.MongoTemplate: INFO

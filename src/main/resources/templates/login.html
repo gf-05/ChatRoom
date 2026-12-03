@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>登录 · 轻聊聊天室</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body class="auth-body">
+<div class="auth-card">
+    <div class="auth-brand">
+        <div class="logo">轻</div>
+        <h1>轻聊聊天室</h1>
+    </div>
+    <p class="auth-sub">登录后即可与好友实时聊天</p>
+
+    <div class="alert alert-error" th:if="${error}" th:text="${error}"></div>
+    <div class="alert alert-success" th:if="${message}" th:text="${message}"></div>
+
+    <form th:action="@{/login}" th:object="${loginForm}" method="post">
+        <div class="field">
+            <label for="username">用户名</label>
+            <input type="text" id="username" th:field="*{username}" autocomplete="username"
+                   placeholder="请输入用户名" required autofocus>
+        </div>
+        <div class="field">
+            <label for="password">密码</label>
+            <input type="password" id="password" th:field="*{password}" autocomplete="current-password"
+                   placeholder="请输入密码" required>
+        </div>
+        <button type="submit" class="btn btn-block">登录</button>
+    </form>
+
+    <div class="auth-footer">
+        还没有账号？<a th:href="@{/register}">立即注册</a>
+    </div>
+</div>
+</body>
+</html>
