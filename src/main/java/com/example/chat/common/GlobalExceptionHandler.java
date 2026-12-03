@@ -14,6 +14,7 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
 
 /**
  * REST 接口统一异常处理（设计文档 2.3 可靠性要求：持久化失败时不得返回发送成功）。
@@ -40,6 +41,12 @@ public class GlobalExceptionHandler {
             message = "请求参数不合法";
         }
         return ResponseEntity.ok(ApiResponse.error(400, message));
+    }
+
+    /** 上传超过 multipart 限制时给出可读提示，而不是 500。 */
+    @ExceptionHandler(MaxUploadSizeExceededException.class)
+    public ResponseEntity<ApiResponse<Void>> handleUploadSize(MaxUploadSizeExceededException ex) {
+        return ResponseEntity.ok(ApiResponse.error(413, "文件超过大小限制（单文件最大 100MB）"));
     }
 
     @ExceptionHandler(DuplicateKeyException.class)

@@ -8,55 +8,85 @@
 </head>
 <body>
 <div class="page">
-    <div class="page-header">
-        <h1>系统管理</h1>
-        <div style="display:flex;gap:8px">
+    <nav class="page-nav">
+        <div class="nav-brand">
+            <span class="brand-mark">轻</span>
+            <span>轻聊聊天室 · 管理后台</span>
+        </div>
+        <div class="nav-actions">
             <a class="btn btn-ghost btn-sm" th:href="@{/}">返回聊天</a>
             <a class="btn btn-ghost btn-sm" th:href="@{/logout}">退出登录</a>
+        </div>
+    </nav>
+
+    <div class="page-header">
+        <div>
+            <h1>系统概览</h1>
+            <div class="sub">用户、消息与服务的实时运行状态</div>
         </div>
     </div>
 
     <div class="stat-grid" id="statGrid">
         <div class="stat">
-            <div class="label">用户总数</div>
+            <div class="label">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/></svg>
+                用户总数
+            </div>
             <div class="value" th:text="${stats.totalUsers}">0</div>
         </div>
         <div class="stat">
-            <div class="label">当前在线</div>
+            <div class="label">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+                当前在线
+            </div>
             <div class="value" id="onlineUsers" th:text="${stats.onlineUsers}">0</div>
         </div>
         <div class="stat">
-            <div class="label">已封禁</div>
+            <div class="label">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/></svg>
+                已封禁
+            </div>
             <div class="value" th:text="${stats.bannedUsers}">0</div>
         </div>
         <div class="stat">
-            <div class="label">消息总数</div>
+            <div class="label">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 5h16v11H8l-4 4V5Z"/></svg>
+                消息总数
+            </div>
             <div class="value" th:text="${stats.totalMessages}">0</div>
         </div>
         <div class="stat">
-            <div class="label">会话总数</div>
+            <div class="label">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg>
+                会话总数
+            </div>
             <div class="value" th:text="${stats.totalConversations}">0</div>
         </div>
         <div class="stat">
-            <div class="label">MongoDB</div>
+            <div class="label">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6"/></svg>
+                MongoDB
+            </div>
             <div class="value" id="mongoStatus"
                  th:classappend="${stats.mongoStatus == 'UP'} ? 'up' : 'down'"
                  th:text="${stats.mongoStatus}">UP</div>
         </div>
         <div class="stat">
-            <div class="label">Redis</div>
+            <div class="label">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7c0-1.7 3.6-3 8-3s8 1.3 8 3-3.6 3-8 3-8-1.3-8-3Z"/><path d="M4 7v10c0 1.7 3.6 3 8 3s8-1.3 8-3V7"/></svg>
+                Redis
+            </div>
             <div class="value" id="redisStatus"
                  th:classappend="${stats.redisStatus == 'UP'} ? 'up' : 'down'"
                  th:text="${stats.redisStatus}">UP</div>
         </div>
     </div>
 
-    <div class="card" style="margin-top:18px">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:12px">
-            <h2 style="margin:0">用户管理</h2>
-            <div style="display:flex;gap:8px">
-                <input type="search" id="keyword" placeholder="按用户名或昵称搜索"
-                       style="padding:7px 10px;border:1px solid #e4e7ec;border-radius:8px;font-size:13px;outline:none">
+    <div class="card">
+        <div class="card-head">
+            <h2>用户管理</h2>
+            <div class="search-inline">
+                <input type="search" id="keyword" placeholder="按用户名或昵称搜索">
                 <button class="btn btn-sm btn-ghost" id="refreshBtn">刷新</button>
             </div>
         </div>
@@ -75,7 +105,7 @@
             </thead>
             <tbody id="userTableBody">
             <tr>
-                <td colspan="7" style="color:#98a1ad">加载中…</td>
+                <td colspan="7" style="color:#96a1b6">加载中…</td>
             </tr>
             </tbody>
         </table>

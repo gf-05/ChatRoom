@@ -8,12 +8,23 @@
 </head>
 <body>
 <div class="page">
-    <div class="page-header">
-        <h1>个人资料</h1>
-        <div style="display:flex;gap:8px">
+    <nav class="page-nav">
+        <div class="nav-brand">
+            <span class="brand-mark">轻</span>
+            <span>轻聊聊天室</span>
+        </div>
+        <div class="nav-actions">
             <a class="btn btn-ghost btn-sm" th:href="@{/}">返回聊天</a>
+            <a class="btn btn-ghost btn-sm" th:href="@{/drive}">我的云盘</a>
             <a class="btn btn-ghost btn-sm" th:href="@{/admin}" th:if="${isAdmin}">管理后台</a>
             <a class="btn btn-ghost btn-sm" th:href="@{/logout}">退出登录</a>
+        </div>
+    </nav>
+
+    <div class="page-header">
+        <div>
+            <h1>个人资料</h1>
+            <div class="sub">你的展示信息与唯一 ID，都会同步给好友</div>
         </div>
     </div>
 
@@ -22,16 +33,19 @@
 
     <div class="profile-grid">
         <div class="card">
-            <div style="display:flex;align-items:center;gap:14px;margin-bottom:18px">
+            <div class="profile-hero">
                 <div class="avatar lg"
                      th:with="initial=${#strings.isEmpty(currentUser.nickname) ? '?' : #strings.substring(currentUser.nickname,0,1)}"
                      th:text="${initial}">轻</div>
-                <div>
-                    <div style="font-size:16px;font-weight:600" th:text="${currentUser.nickname}">昵称</div>
-                    <div style="color:#98a1ad;font-size:12px">
+                <div class="info">
+                    <div class="name" th:text="${currentUser.nickname}">昵称</div>
+                    <div class="meta">
                         <span th:text="@{'@' + ${currentUser.username}}">@username</span>
                         · 好友 <span th:text="${friendCount}">0</span> 人
-                        · 注册于 <span th:text="${registeredAt}">2026-01-01</span>
+                        · 注册于 <span th:text="${currentUser.createTime != null ? #strings.substring(currentUser.createTime.toString(), 0, 10) : ''}">2026-01-01</span>
+                    </div>
+                    <div class="meta" style="margin-top:5px">
+                        唯一 ID：<code id="profileUserId" th:text="${currentUser.id}">U10001</code>
                     </div>
                 </div>
             </div>
@@ -49,17 +63,25 @@
                     <label for="avatar">头像地址（演示项目使用文字头像，可留空）</label>
                     <input type="text" id="avatar" th:field="*{avatar}" maxlength="200">
                 </div>
-                <button class="btn" type="submit">保存修改</button>
+                <button class="btn" type="submit">
+                    保存修改
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M5 12h14M13 6l6 6-6 6"/>
+                    </svg>
+                </button>
             </form>
         </div>
 
         <div class="card">
             <h2>说明</h2>
-            <ul style="margin:0;padding-left:18px;color:#5c6470;font-size:13px;line-height:1.9">
+            <ul class="hint-list">
                 <li>密码使用 BCrypt 哈希保存，任何页面都不会回显原始密码。</li>
-                <li>修改昵称或头像后，Redis 中的用户资料缓存会被清除并回源 MongoDB。</li>
-                <li>如需修改密码，请让管理员在数据库中重置，或在后续版本补充修改密码入口。</li>
+                <li>修改昵称或头像后，Redis 资料缓存会清除并回源 MongoDB。</li>
+                <li>把自己的唯一 ID 发给对方，对方即可精确添加好友。</li>
             </ul>
+            <div class="alert alert-success" style="margin-top:18px;margin-bottom:0">
+                资料保存后，新的昵称会同步到好友列表与大厅消息。
+            </div>
         </div>
     </div>
 </div>

@@ -12,6 +12,7 @@ import org.springframework.stereotype.Service;
 
 import com.example.chat.common.BusinessException;
 import com.example.chat.common.IdGenerator;
+import com.example.chat.config.DriveProperties;
 import com.example.chat.dto.ProfileForm;
 import com.example.chat.dto.RegisterForm;
 import com.example.chat.dto.UserView;
@@ -41,19 +42,22 @@ public class UserService {
     private final PasswordEncoder passwordEncoder;
     private final IdGenerator idGenerator;
     private final ChatStateFacade chatStateFacade;
+    private final DriveProperties driveProperties;
 
     public UserService(UserRepository userRepository,
                        FriendshipRepository friendshipRepository,
                        FriendRequestRepository friendRequestRepository,
                        PasswordEncoder passwordEncoder,
                        IdGenerator idGenerator,
-                       ChatStateFacade chatStateFacade) {
+                       ChatStateFacade chatStateFacade,
+                       DriveProperties driveProperties) {
         this.userRepository = userRepository;
         this.friendshipRepository = friendshipRepository;
         this.friendRequestRepository = friendRequestRepository;
         this.passwordEncoder = passwordEncoder;
         this.idGenerator = idGenerator;
         this.chatStateFacade = chatStateFacade;
+        this.driveProperties = driveProperties;
     }
 
     /**
@@ -79,6 +83,8 @@ public class UserService {
         user.setRole(UserRole.USER);
         user.setCreateTime(now);
         user.setUpdateTime(now);
+        user.setUsedBytes(0L);
+        user.setQuotaBytes(driveProperties.getQuotaBytes());
 
         try {
             User saved = userRepository.save(user);

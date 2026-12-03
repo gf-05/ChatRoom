@@ -2,20 +2,23 @@
 <html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>出错了 · 轻聊聊天室</title>
     <link rel="stylesheet" th:href="@{/css/app.css}">
 </head>
 <body class="auth-body">
-<div class="auth-card">
-    <div class="auth-brand">
-        <div class="logo">!</div>
-        <h1 th:text="${status} ?: '出错了'">出错了</h1>
+<div class="auth-shell" style="max-width:520px;display:block">
+    <div class="auth-card">
+        <div class="auth-brand">
+            <div class="logo">!</div>
+            <h1 th:text="${status} ?: '出错了'">出错了</h1>
+        </div>
+        <p class="auth-sub" th:text="${error} ?: '请求处理失败，请稍后重试。'">请求处理失败</p>
+        <p class="alert alert-error" th:if="${path}">
+            请求路径：<span th:text="${path}"></span>
+        </p>
+        <a class="btn btn-block" th:href="@{/}">返回聊天室</a>
     </div>
-    <p class="auth-sub" th:text="${error} ?: '请求处理失败，请稍后重试。'">请求处理失败</p>
-    <p style="color:#98a1ad;font-size:13px" th:if="${path}">
-        请求路径：<span th:text="${path}"></span>
-    </p>
-    <a class="btn btn-block" th:href="@{/}">返回聊天室</a>
 </div>
 </body>
 </html>

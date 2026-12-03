@@ -2,6 +2,14 @@ spring:
   application:
     name: chat-room
 
+  # 个人微云盘：单文件 100MB，总配额由 chat.drive.quota-bytes 控制
+  servlet:
+    multipart:
+      enabled: true
+      max-file-size: 100MB
+      max-request-size: 110MB
+      file-size-threshold: 2MB
+
   # 设计文档 附录 B.2 application.yml 配置
   data:
     mongodb:
@@ -52,6 +60,11 @@ chat:
     # 登录频率限制（设计文档 6：对登录接口进行频率限制）
     login-max-attempts: 5
     login-window-seconds: 60
+  drive:
+    # 每人 1GB 总配额，单文件 100MB；文件本体存 MongoDB GridFS
+    quota-bytes: 1073741824
+    max-file-size: 104857600
+    blocked-extensions: jsp,jspx,php,exe,sh,bat,cmd,msi,jar
 
 logging:
   level:

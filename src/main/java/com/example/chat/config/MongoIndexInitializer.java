@@ -31,7 +31,7 @@ public class MongoIndexInitializer implements ApplicationRunner {
     public void run(ApplicationArguments args) {
         try {
             ensureIndexes();
-            log.info("MongoDB 索引检查完成（users / friendships / friend_requests / messages / conversations / lobby_messages）");
+            log.info("MongoDB 索引检查完成（users / friendships / friend_requests / messages / conversations / lobby_messages / user_files）");
         } catch (Exception ex) {
             log.warn("MongoDB 索引初始化失败，请确认 MongoDB 已启动：{}", ex.getMessage());
         }
@@ -90,5 +90,16 @@ public class MongoIndexInitializer implements ApplicationRunner {
                 new Index().on("userIds", Sort.Direction.ASC)
                         .on("lastMessageTime", Sort.Direction.DESC)
                         .named("idx_conversations_users_lasttime"));
+
+        // 个人微云盘：我的文件列表与文件归属校验
+        mongoTemplate.indexOps("user_files").ensureIndex(
+                new Index().on("ownerId", Sort.Direction.ASC)
+                        .on("status", Sort.Direction.ASC)
+                        .on("uploadTime", Sort.Direction.DESC)
+                        .named("idx_user_files_owner_status_time"));
+        mongoTemplate.indexOps("user_files").ensureIndex(
+                new Index().on("fileId", Sort.Direction.ASC)
+                        .on("ownerId", Sort.Direction.ASC)
+                        .unique().named("uk_user_files_file_owner"));
     }
 }

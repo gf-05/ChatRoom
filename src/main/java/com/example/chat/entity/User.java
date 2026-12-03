@@ -58,6 +58,12 @@ public class User {
     /** 最后修改时间。 */
     private Instant updateTime;
 
+    /** 个人微云盘已用空间（字节）。 */
+    private long usedBytes = 0L;
+
+    /** 个人微云盘配额（字节），默认 1GB。 */
+    private long quotaBytes = 1073741824L;
+
     public boolean isBanned() {
         return UserStatus.BANNED == this.status;
     }
@@ -144,5 +150,21 @@ public class User {
 
     public void setUpdateTime(Instant updateTime) {
         this.updateTime = updateTime;
+    }
+
+    public long getUsedBytes() {
+        return usedBytes;
+    }
+
+    public void setUsedBytes(long usedBytes) {
+        this.usedBytes = usedBytes;
+    }
+
+    public long getQuotaBytes() {
+        return quotaBytes;
+    }
+
+    public void setQuotaBytes(long quotaBytes) {
+        this.quotaBytes = quotaBytes;
     }
 }

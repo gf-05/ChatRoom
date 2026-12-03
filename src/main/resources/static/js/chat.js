@@ -42,7 +42,8 @@
         copyIdBtn: document.getElementById('copyIdBtn'),
         addByIdForm: document.getElementById('addByIdForm'),
         friendIdInput: document.getElementById('friendIdInput'),
-        idSearchResult: document.getElementById('idSearchResult')
+        idSearchResult: document.getElementById('idSearchResult'),
+        scrollBottomBtn: document.getElementById('scrollBottomBtn')
     };
 
     /** 当前私聊状态；mode=lobby 时右侧区域显示公共大厅。 */
@@ -541,6 +542,9 @@
 
     function scrollToBottom() {
         els.messageList.scrollTop = els.messageList.scrollHeight;
+        if (els.scrollBottomBtn) {
+            els.scrollBottomBtn.classList.add('hidden');
+        }
     }
 
     function isNearBottom() {
@@ -926,6 +930,9 @@
     });
 
     els.messageList.addEventListener('scroll', function () {
+        if (els.scrollBottomBtn) {
+            els.scrollBottomBtn.classList.toggle('hidden', isNearBottom());
+        }
         if (els.messageList.scrollTop >= 30) {
             return;
         }
@@ -935,6 +942,10 @@
             loadHistory(false);
         }
     });
+
+    if (els.scrollBottomBtn) {
+        els.scrollBottomBtn.addEventListener('click', scrollToBottom);
+    }
 
     els.msgSearchBtn.addEventListener('click', async function () {
         const keyword = els.msgSearchInput.value.trim();

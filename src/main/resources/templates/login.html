@@ -7,33 +7,87 @@
     <link rel="stylesheet" th:href="@{/css/app.css}">
 </head>
 <body class="auth-body">
-<div class="auth-card">
-    <div class="auth-brand">
-        <div class="logo">轻</div>
-        <h1>轻聊聊天室</h1>
-    </div>
-    <p class="auth-sub">登录后即可与好友实时聊天</p>
-
-    <div class="alert alert-error" th:if="${error}" th:text="${error}"></div>
-    <div class="alert alert-success" th:if="${message}" th:text="${message}"></div>
-
-    <form th:action="@{/login}" th:object="${loginForm}" method="post">
-        <div class="field">
-            <label for="username">用户名</label>
-            <input type="text" id="username" th:field="*{username}" autocomplete="username"
-                   placeholder="请输入用户名" required autofocus>
+<div class="auth-shell">
+    <section class="auth-showcase">
+        <div class="showcase-top">
+            <div class="showcase-logo"><span class="logo">轻</span><span>轻聊 · LIGHT CHAT</span></div>
+            <h2>把想说的话，<br>留给在线的人。</h2>
+            <p class="showcase-desc">一个轻量、实时、随时可以开始的聊天空间。进入公共大厅，或选择与好友私聊。</p>
+            <div class="bubble-demo" aria-hidden="true">
+                <div class="bubble">今天过得怎么样？</div>
+                <div class="bubble mine">还不错，刚把新版本跑起来</div>
+                <div class="bubble delayed">那大厅见，我在线。</div>
+            </div>
         </div>
-        <div class="field">
-            <label for="password">密码</label>
-            <input type="password" id="password" th:field="*{password}" autocomplete="current-password"
-                   placeholder="请输入密码" required>
-        </div>
-        <button type="submit" class="btn btn-block">登录</button>
-    </form>
+        <ul class="auth-features">
+            <li><span class="mark">✓</span>公共大厅实时广播</li>
+            <li><span class="mark">✓</span>好友私聊与已读状态</li>
+            <li><span class="mark">✓</span>消息历史随时可查</li>
+        </ul>
+    </section>
 
-    <div class="auth-footer">
-        还没有账号？<a th:href="@{/register}">立即注册</a>
-    </div>
+    <section class="auth-card">
+        <div class="auth-brand">
+            <div class="logo">轻</div>
+            <h1>欢迎回来</h1>
+        </div>
+        <p class="auth-sub">输入账号密码，继续你的对话</p>
+
+        <div class="alert alert-error" th:if="${error}" th:text="${error}"></div>
+        <div class="alert alert-success" th:if="${message}" th:text="${message}"></div>
+
+        <form th:action="@{/login}" th:object="${loginForm}" method="post">
+            <div class="field">
+                <label for="username">用户名</label>
+                <div class="input-wrap">
+                    <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true">
+                        <circle cx="12" cy="8" r="4"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/>
+                    </svg>
+                    <input type="text" id="username" th:field="*{username}" autocomplete="username"
+                           placeholder="请输入用户名" required autofocus>
+                </div>
+            </div>
+            <div class="field">
+                <label for="password">密码</label>
+                <div class="input-wrap has-action">
+                    <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true">
+                        <rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/>
+                    </svg>
+                    <input type="password" id="password" th:field="*{password}" autocomplete="current-password"
+                           placeholder="请输入密码" required>
+                    <button type="button" class="pw-toggle" data-target="password">显示</button>
+                </div>
+            </div>
+            <button type="submit" class="btn btn-block">
+                登录
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M5 12h14M13 6l6 6-6 6"/>
+                </svg>
+            </button>
+        </form>
+
+        <details class="demo-hint">
+            <summary>演示账号（若已初始化演示数据）</summary>
+            <div style="margin-top:7px;line-height:1.9">
+                <code>zhangsan</code> / <code>lisi</code> / <code>admin</code>，密码均为 <code>123456</code>
+            </div>
+        </details>
+
+        <div class="auth-footer">
+            还没有账号？<a th:href="@{/register}">立即注册</a>
+        </div>
+    </section>
 </div>
+<script>
+    document.querySelectorAll('.pw-toggle').forEach(function (button) {
+        button.addEventListener('click', function () {
+            const input = document.getElementById(button.dataset.target);
+            if (!input) return;
+            const visible = input.type === 'password';
+            input.type = visible ? 'text' : 'password';
+            button.textContent = visible ? '隐藏' : '显示';
+        });
+    });
+</script>
 </body>
 </html>

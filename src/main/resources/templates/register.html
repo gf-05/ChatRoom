@@ -7,41 +7,99 @@
     <link rel="stylesheet" th:href="@{/css/app.css}">
 </head>
 <body class="auth-body">
-<div class="auth-card">
-    <div class="auth-brand">
-        <div class="logo">轻</div>
-        <h1>创建账号</h1>
-    </div>
-    <p class="auth-sub">用户名唯一，密码仅以 BCrypt 哈希保存</p>
+<div class="auth-shell">
+    <section class="auth-showcase">
+        <div class="showcase-top">
+            <div class="showcase-logo"><span class="logo">轻</span><span>轻聊 · LIGHT CHAT</span></div>
+            <h2>用一个账号，<br>遇见在线的人。</h2>
+            <p class="showcase-desc">创建账号后即可加入公共大厅，通过唯一 ID 添加好友，开始一对一私聊。</p>
+            <div class="bubble-demo" aria-hidden="true">
+                <div class="bubble">你的唯一 ID 是多少？</div>
+                <div class="bubble mine">在左侧个人卡片里，复制给你就好。</div>
+                <div class="bubble delayed">收到，马上加你。</div>
+            </div>
+        </div>
+        <ul class="auth-features">
+            <li><span class="mark">✓</span>用户名唯一，密码不明文保存</li>
+            <li><span class="mark">✓</span>唯一 ID 精确添加好友</li>
+            <li><span class="mark">✓</span>消息历史云端可查</li>
+        </ul>
+    </section>
 
-    <div class="alert alert-error" th:if="${error}" th:text="${error}"></div>
+    <section class="auth-card">
+        <div class="auth-brand">
+            <div class="logo">轻</div>
+            <h1>创建账号</h1>
+        </div>
+        <p class="auth-sub">填写基本信息，几秒钟就能开始聊天</p>
 
-    <form th:action="@{/register}" th:object="${registerForm}" method="post">
-        <div class="field">
-            <label for="username">用户名</label>
-            <input type="text" id="username" th:field="*{username}"
-                   placeholder="3-20 位字母、数字或下划线" required autofocus>
-        </div>
-        <div class="field">
-            <label for="nickname">昵称</label>
-            <input type="text" id="nickname" th:field="*{nickname}" placeholder="聊天中展示的名字" required>
-        </div>
-        <div class="field">
-            <label for="password">密码</label>
-            <input type="password" id="password" th:field="*{password}" autocomplete="new-password"
-                   placeholder="6-32 位" required>
-        </div>
-        <div class="field">
-            <label for="confirmPassword">确认密码</label>
-            <input type="password" id="confirmPassword" th:field="*{confirmPassword}"
-                   autocomplete="new-password" placeholder="再次输入密码" required>
-        </div>
-        <button type="submit" class="btn btn-block">注册</button>
-    </form>
+        <div class="alert alert-error" th:if="${error}" th:text="${error}"></div>
 
-    <div class="auth-footer">
-        已有账号？<a th:href="@{/login}">返回登录</a>
-    </div>
+        <form th:action="@{/register}" th:object="${registerForm}" method="post">
+            <div class="field">
+                <label for="username">用户名</label>
+                <div class="input-wrap">
+                    <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true">
+                        <circle cx="12" cy="8" r="4"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/>
+                    </svg>
+                    <input type="text" id="username" th:field="*{username}"
+                           placeholder="3-20 位字母、数字或下划线" required autofocus>
+                </div>
+            </div>
+            <div class="field">
+                <label for="nickname">昵称</label>
+                <div class="input-wrap">
+                    <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true">
+                        <path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z"/>
+                    </svg>
+                    <input type="text" id="nickname" th:field="*{nickname}" placeholder="聊天中展示的名字" required>
+                </div>
+            </div>
+            <div class="field">
+                <label for="password">密码</label>
+                <div class="input-wrap has-action">
+                    <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true">
+                        <rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/>
+                    </svg>
+                    <input type="password" id="password" th:field="*{password}" autocomplete="new-password"
+                           placeholder="6-32 位" required>
+                    <button type="button" class="pw-toggle" data-target="password">显示</button>
+                </div>
+            </div>
+            <div class="field">
+                <label for="confirmPassword">确认密码</label>
+                <div class="input-wrap has-action">
+                    <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true">
+                        <rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/>
+                    </svg>
+                    <input type="password" id="confirmPassword" th:field="*{confirmPassword}"
+                           autocomplete="new-password" placeholder="再次输入密码" required>
+                    <button type="button" class="pw-toggle" data-target="confirmPassword">显示</button>
+                </div>
+            </div>
+            <button type="submit" class="btn btn-block">
+                注册并继续
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M5 12h14M13 6l6 6-6 6"/>
+                </svg>
+            </button>
+        </form>
+
+        <div class="auth-footer">
+            已有账号？<a th:href="@{/login}">返回登录</a>
+        </div>
+    </section>
 </div>
+<script>
+    document.querySelectorAll('.pw-toggle').forEach(function (button) {
+        button.addEventListener('click', function () {
+            const input = document.getElementById(button.dataset.target);
+            if (!input) return;
+            const visible = input.type === 'password';
+            input.type = visible ? 'text' : 'password';
+            button.textContent = visible ? '隐藏' : '显示';
+        });
+    });
+</script>
 </body>
 </html>

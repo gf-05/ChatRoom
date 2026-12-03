@@ -194,12 +194,27 @@ IDEA：`Run → Edit Configurations → Program arguments` 填 `--server.port=80
 |---|---|---|
 | 用户、好友、私聊消息、大厅历史 | ✅ 共享 | 都存 MongoDB，任一实例写入其他实例刷新即可见 |
 | Redis 在线标记 / 未读数 / 资料缓存 | ✅ 共享 | 同一套 Key，`online:user:*` 等是全局的 |
-| 登录会话（HttpSession） | ❌ 不共享 | 8080 登录的 Cookie 到 8081 会被跳回 `/login`，需分别登录 |
-| **公共大厅实时广播** | ❌ 不共享 | 广播基于各实例内存的 `WebSocketSessionRegistry`，8081 发的消息 8080 的窗口**实时收不到**（刷新页面才能在历史里看到） |
-| 私聊实时推送 | ❌ 不共享 | 同上，只有收发双方在**同一实例**时才能实时推送 |
+| 登录会话（HttpSession） | ❌ 不共享 | 每个 JVM 各有自己的内存 HttpSession；浏览器 Cookie 按「域名 + 路径」隔离而**不按端口隔离**，`localhost:8080` 与 `localhost:8081` 共用同一个 `JSESSIONID`，后登录的账号会覆盖前一个 Cookie，回到旧端口就被踢回 `/login` |
+| **公共大厅实时广播** | ❌ 不共享 | 广播基于各实例内存的 `WebSocketSessionRegistry`（`ConcurrentHashMap`），8081 发的消息 8080 的窗口**实时收不到**（刷新页面才能在 MongoDB 历史里看到） |
+| 私聊实时推送 | ❌ 不共享 | 同上：发送方所在实例找不到接收方的 WebSocketSession，推送失败；消息仍落库，但接收方要刷新才看得到 |
+| 在线成员名单 / 好友上线提醒 | ❌ 不共享 | `members()` 与本实例连接数、PRESENCE 广播都只覆盖本实例的会话 |
+
+**不改动代码时的临时验证办法**（只是让两个账号能各自登录，仍不能跨端口实时收消息）：
+
+1. 用两个不同的浏览器（或一个普通窗口 + 一个无痕窗口），Cookie 相互隔离；
+2. 或者一个端口用 `localhost`，另一个用 `127.0.0.1`（浏览器按主机名隔离 Cookie）；
+3. 或者给每个实例指定不同的 Session Cookie 名，例如：
+   `java -jar target/chat-room-1.0.0.jar --server.port=8081 --server.servlet.session.cookie.name=JSESSIONID_8081`
+   这样两个登录态可以同时存在，但实时推送依旧各管各的。
+
+**要真正互通（同一大厅 + 跨端口实时私聊），需要代码级改造**：
+
+1. 用 Redis Pub/Sub（或 MongoDB Change Stream）做跨实例事件总线：任一实例发消息/上下线后发布事件，所有实例订阅并推给自己本地的 WebSocketSession；
+2. 公共大厅在线名单改为汇总 Redis 的 `ws:user:*` / `online:user:*`，而不是只读本实例内存；
+3. 会话若要跨实例复用，引入 Spring Session + Redis，并给不同端口配置不同 Cookie 名避免互相覆盖。
 
 > 结论：多端口适合「并行跑多套环境 / 演示不同分支 / 压测单机多实例」，但它**不是同一个聊天室**。
-> 若要让 8080 与 8081 的用户进同一个大厅、互相实时收到消息，需要把广播改为 Redis Pub/Sub（或 MongoDB Change Stream）做跨实例转发——这是《公共大厅改造报告》第十节列出的下一步。
+> 跨域实时互通属于《公共大厅改造报告》第十节列出的下一步方向（Redis Pub/Sub / MongoDB Change Streams）。
 
 各实例日志分开写，便于排查：`logs\app.log`（默认 8080）、`logs\app-8081.log` 等。
 

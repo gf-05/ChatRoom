@@ -13,24 +13,37 @@
                data-max-length=${maxMessageLength},
                data-heartbeat=${heartbeatSeconds}">
 <div class="app app-with-room">
-    <!-- 左侧：当前用户、按 ID 加好友、搜索、好友申请、私聊列表 -->
+    <!-- 左侧：品牌、当前用户、加好友、搜索、好友申请、私聊列表 -->
     <aside class="sidebar">
+        <div class="sidebar-brand">
+            <div class="brand-mark">轻</div>
+            <div class="brand-copy">
+                <div class="title">轻聊聊天室</div>
+                <div class="sub">Light Chat</div>
+            </div>
+        </div>
+
         <div class="sidebar-header">
             <div class="me-row">
-                <div class="avatar"
-                     th:with="initial=${#strings.isEmpty(currentUser.nickname) ? '?' : #strings.substring(currentUser.nickname,0,1)}"
-                     th:text="${initial}">轻</div>
+                <div class="avatar-wrap">
+                    <div class="avatar"
+                         th:with="initial=${#strings.isEmpty(currentUser.nickname) ? '?' : #strings.substring(currentUser.nickname,0,1)}"
+                         th:text="${initial}">轻</div>
+                    <span class="dot online"></span>
+                </div>
                 <div class="me-meta">
                     <div class="name" th:text="${currentUser.nickname}">昵称</div>
                     <div class="handle" th:text="@{'@' + ${currentUser.username}}">@username</div>
                 </div>
             </div>
             <div class="my-id" title="其他用户可以通过这个唯一 ID 添加你为好友">
-                我的 ID：<code id="myUserId" th:text="${currentUser.id}">U10001</code>
+                <span>我的 ID</span>
+                <code id="myUserId" th:text="${currentUser.id}">U10001</code>
                 <button type="button" class="btn btn-sm btn-ghost" id="copyIdBtn">复制</button>
             </div>
             <div class="me-actions">
                 <a th:href="@{/profile}">个人资料</a>
+                <a th:href="@{/drive}">我的云盘</a>
                 <a th:href="@{/admin}" th:if="${isAdmin}">管理后台</a>
                 <a th:href="@{/logout}">退出登录</a>
             </div>
@@ -99,9 +112,9 @@
             </li>
         </ul>
         <div class="empty-tip" th:if="${#lists.isEmpty(friends)}">
-            还没有好友，可复制大厅成员的 ID 添加。
+            还没有好友？复制我的 ID 发给对方，或在右侧大厅点击成员添加。
         </div>
-        <div class="multi-tip">支持同一账号多窗口同时在线</div>
+        <div class="multi-tip">同一账号支持多窗口同时在线</div>
     </aside>
 
     <!-- 中间：默认公共大厅，点击好友后切换为私聊 -->
@@ -132,12 +145,23 @@
 
         <div class="messages empty lobby" id="messageList"></div>
 
+        <button type="button" class="scroll-bottom hidden" id="scrollBottomBtn" title="回到底部" aria-label="回到底部">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 5v14M6 13l6 6 6-6"/>
+            </svg>
+        </button>
+
         <form class="composer" id="sendForm" autocomplete="off">
             <textarea id="messageInput" rows="1"
                       th:attr="maxlength=${maxMessageLength}"
                       placeholder="向公共大厅发言，Enter 发送，Shift + Enter 换行"></textarea>
             <span class="counter" id="counter">0/0</span>
-            <button class="btn" type="submit" id="sendBtn">发送</button>
+            <button class="btn" type="submit" id="sendBtn">
+                发送
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="m4 12 16-8-6 16-2.5-6.5L4 12Z"/>
+                </svg>
+            </button>
         </form>
 
         <div class="ws-state" id="wsState">连接中…</div>
@@ -150,7 +174,7 @@
             <span id="memberCount">0</span>
         </div>
         <ul class="member-list" id="memberList"></ul>
-        <div class="empty-tip">点击成员可将对方 ID 填入左侧加好友框</div>
+        <div class="empty-tip">点击成员，可将对方 ID 填入左侧加好友框</div>
     </aside>
 </div>
 
